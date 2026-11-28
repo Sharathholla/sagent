@@ -217,3 +217,11 @@ sagent/integrations/    bitbucket, jira, confluence, slack, aws, azure
 * **Confirmation prompt never appears (Windows, odd terminals)**: sagent needs the console; use `--yes` only if you accept the action, or `--dry-run`.
 * **Writes refused**: set `allow_writes = true` in that service's section.
 * Check `~/.sagent/logs/` for what was attempted.
+
+## Author
+
+Created and maintained by **Sharath Holla** ([@Sharathholla](https://github.com/Sharathholla) on GitHub).
+
+## License
+
+Copyright (c) 2026 Sharath Holla. All rights reserved. See [LICENSE](LICENSE).
