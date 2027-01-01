@@ -38,6 +38,10 @@ class Azure(Integration):
     title = "Azure"
     section = "azure"
     config_help = "[azure]: nothing if you ran `az login` (uses ~/.azure); else tenant_id, client_id, client_secret"
+    setup_steps = (
+        "Run `az login`; sagent then uses ~/.azure automatically.",
+        "Or set tenant_id, client_id and client_secret (service principal) under [azure] in the sagent config.",
+    )
 
     def __init__(self, cfg):
         super().__init__(cfg)

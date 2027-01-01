@@ -53,6 +53,11 @@ class Kubeconfig(Integration):
     title = "Kubernetes"
     section = "kubeconfig"
     config_help = "[kubeconfig]: nothing if ~/.kube/config exists; else kubeconfig file path or context name"
+    setup_steps = (
+        "Create ~/.kube/config with your provider's CLI, e.g. `aws eks update-kubeconfig --name <cluster>` "
+        "or `az aks get-credentials --resource-group <group> --name <cluster>`.",
+        "Or set kubeconfig (file path) or context under [kubeconfig] in the sagent config.",
+    )
 
     def configured(self) -> bool:
         c = self.conf

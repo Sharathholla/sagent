@@ -24,7 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sagent",
         description="CLI agent powered by your own AI login (Claude Code or Antigravity agy) with Bitbucket, "
-                    "Jira, Confluence, Slack, AWS and Azure tools.",
+                    "Jira, Confluence, Slack, JFrog, AWS and Azure tools.",
         epilog="Examples:\n"
                "  sagent run \"Which Jira tickets are assigned to me?\"   (skills matched from keywords)\n"
                "  sagent run bitbucket \"Review PR 42 in repo payments-api\"   (skill named explicitly)\n"

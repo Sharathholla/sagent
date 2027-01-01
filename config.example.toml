@@ -63,6 +63,16 @@ token = "xoxb-REPLACE_ME"               # bot (xoxb-) or user (xoxp-) token
 allowed_channels = []                   # channel names or IDs, e.g. ["general", "C0123456789"]; required for posting
 allow_writes = false
 
+# --- JFrog Artifactory -----------------------------------------------------
+# Signs in with your JFrog username and password (HTTPS only).
+# Use single quotes if the password contains a backslash or double quote.
+[jfrog]
+base_url = "https://REPLACE_ME.jfrog.io"
+username = "REPLACE_ME"
+password = "REPLACE_ME"
+allowed_repos = []                      # optional repository keys, e.g. ["libs-release-local"]
+allow_writes = false
+
 # --- AWS (via the AWS CLI) -------------------------------------------------
 # By default sagent uses your existing AWS CLI setup in ~/.aws (credentials, config,
 # SSO via `aws sso login`); nothing is needed here. Optional overrides:

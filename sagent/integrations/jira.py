@@ -52,6 +52,12 @@ class Jira(Integration):
     title = "Jira Cloud"
     section = "jira"
     config_help = "[jira]: base_url, email, api_token"
+    setup_keys = {
+        "base_url": "https://your-site.atlassian.net", "email": "you@example.com", "api_token": "REPLACE_ME",
+    }
+    setup_steps = (
+        "Create an API token: https://id.atlassian.com/manage-profile/security/api-tokens",
+    )
 
     def __init__(self, cfg):
         super().__init__(cfg)

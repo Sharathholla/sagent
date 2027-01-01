@@ -46,6 +46,10 @@ class Aws(Integration):
     title = "AWS"
     section = "aws"
     config_help = "[aws]: nothing if ~/.aws is set up (aws configure / aws sso login); else access_key_id + secret_access_key or profile"
+    setup_steps = (
+        "Run `aws configure sso` (SSO) or `aws configure` (access keys); sagent then uses ~/.aws automatically.",
+        "Or set profile, or access_key_id + secret_access_key, under [aws] in the sagent config.",
+    )
 
     def configured(self) -> bool:
         c = self.conf

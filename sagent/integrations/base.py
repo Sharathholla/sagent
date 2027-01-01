@@ -117,6 +117,10 @@ class Integration:
     title = ""
     section = ""
     config_help = ""
+    # Shown by `sagent doctor` when not configured: required config keys with the placeholder
+    # used in config.example.toml, and steps explaining where to get the values.
+    setup_keys: Dict[str, Any] = {}
+    setup_steps: Sequence[str] = ()
 
     def __init__(self, cfg: Config):
         self.cfg = cfg
@@ -124,6 +128,10 @@ class Integration:
 
     def configured(self) -> bool:
         raise NotImplementedError
+
+    def missing_keys(self) -> List[str]:
+        """Required keys that are unset or still hold the template placeholder."""
+        return [k for k, example in self.setup_keys.items() if self.conf.get(k) in (None, "", [], example)]
 
     def writes_enabled(self) -> bool:
         return self.cfg.get_bool(self.section, "allow_writes", False)

@@ -19,6 +19,12 @@ class Slack(Integration):
     title = "Slack"
     section = "slack"
     config_help = "[slack]: token (xoxb-... or xoxp-...), allowed_channels"
+    setup_keys = {"token": "xoxb-REPLACE_ME"}
+    setup_steps = (
+        "Create an app at https://api.slack.com/apps, install it to your workspace, then copy its "
+        "bot token (OAuth & Permissions).",
+        'To post messages, also set allowed_channels = ["general"] and allow_writes = true.',
+    )
 
     def __init__(self, cfg):
         super().__init__(cfg)

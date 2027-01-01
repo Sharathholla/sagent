@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -69,8 +70,31 @@ def _check_agy(cfg: config.Config, active: bool) -> int:
     return 0
 
 
+def _print_setup(integ: integrations.Integration, cfg: config.Config) -> None:
+    """Explain what is missing for an unconfigured integration and how to set it up."""
+    missing = integ.missing_keys()
+    if missing:
+        print(f"       Missing: {', '.join(missing)}")
+    if not missing and not integ.setup_steps:
+        print(f"       {integ.config_help}")
+        return
+    print("       How to configure:")
+    for step in integ.setup_steps:
+        print(f"       - {step}")
+    if missing:
+        # A second [section] header would make the TOML file invalid, so only suggest adding it when absent.
+        exists = integ.section in cfg.data
+        where = f"In the existing [{integ.section}] section of" if exists else "Add to"
+        print(f"       - {where} {cfg.path}:")
+        lines = [] if exists else [f"[{integ.section}]"]
+        lines += [f"{key} = {json.dumps(integ.setup_keys[key])}" for key in missing]
+        for line in lines:
+            print("           " + style.cyan(line))
+
+
 def run(cfg: config.Config) -> int:
     failures = 0
+    unconfigured: List[str] = []
     warnings: List[str] = []
 
     v = sys.version_info
@@ -97,7 +121,9 @@ def run(cfg: config.Config) -> int:
     print("\n" + style.heading("Integrations"))
     for integ in integrations.load(cfg):
         if not integ.configured():
-            _line("skip", f"{integ.name}: not configured ({integ.config_help})")
+            _line("skip", f"{integ.name}: not configured")
+            _print_setup(integ, cfg)
+            unconfigured.append(integ.name)
             continue
         try:
             detail = integ.check()
@@ -120,6 +146,8 @@ def run(cfg: config.Config) -> int:
                 print(f"  Install with: {style.cyan(tool.command())}")
 
     print()
+    if unconfigured:
+        print(f"Not configured: {', '.join(unconfigured)} (optional; setup steps are shown above)")
     print(style.paint("All checks passed.", "bold", "green") if not failures
           else style.paint(f"{failures} check(s) failed.", "bold", "red"))
     return 1 if failures else 0

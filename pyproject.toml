@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sagent"
 version = "1.0.0"
-description = "Cross-platform CLI agent that wraps Claude Code or Antigravity and exposes Bitbucket, Github, Jira, Confluence, Slack, AWS and Azure as safe tools."
+description = "Cross-platform CLI agent that wraps Claude Code or Antigravity and exposes Bitbucket, Github, Jira, Confluence, Slack, JFrog, AWS and Azure as safe tools."
 readme = "README.md"
 authors = [{ name = "Sharath Holla" }]
 maintainers = [{ name = "Sharath Holla" }]

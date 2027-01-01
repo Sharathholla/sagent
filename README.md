@@ -1,6 +1,6 @@
 # sagent
 
-A cross-platform (macOS, Linux, Windows) CLI agent. It drives an AI CLI you are already signed in to, either **Claude Code** (Claude subscription, `claude -p`) or **Antigravity** (`agy`, Google account), with no pay-per-token API key, and gives it a set of safe, scoped tools for Bitbucket, Jira, Confluence, Slack, AWS and Azure.
+A cross-platform (macOS, Linux, Windows) CLI agent. It drives an AI CLI you are already signed in to, either **Claude Code** (Claude subscription, `claude -p`) or **Antigravity** (`agy`, Google account), with no pay-per-token API key, and gives it a set of safe, scoped tools for Bitbucket, Jira, Confluence, Slack, JFrog Artifactory, AWS and Azure.
 
 ```
 sagent <action> [args]
@@ -87,7 +87,8 @@ python3 install.py --uninstall --purge    # also deletes ~/.sagent (config, logs
 ```bash
 sagent init       # creates ~/.sagent, logs/, skills/, and a config template (0600)
 # edit ~/.sagent/config (Windows: %USERPROFILE%\.sagent\config)
-sagent doctor     # checks Python, which AI CLIs (claude, agy) are installed and signed in, config permissions, and each integration
+sagent doctor     # checks Python, which AI CLIs (claude, agy) are installed and signed in, config permissions, and each integration;
+                  # for anything not configured, shows what is missing and how to set it up
 ```
 
 ## Usage
@@ -127,6 +128,7 @@ Environment variables override the file: `SAGENT_<SECTION>_<KEY>`, e.g. `SAGENT_
 | Jira | API token + email | `base_url`, `email`, `api_token`, `allowed_projects` |
 | Confluence | API token + email | `base_url`, `email`, `api_token`, `allowed_spaces` |
 | Slack | Bot/user token | `token`, `allowed_channels` (names or IDs; required for posting) |
+| JFrog Artifactory | Username + password | `base_url`, `username`, `password`, `allowed_repos` |
 | AWS | Your `~/.aws` files by default (`aws configure`, `aws sso login`); optionally a profile or access keys | none, or `profile`, `access_key_id`, `secret_access_key`, `session_token`, `region` |
 | Azure | Your `az login` state in `~/.azure` by default; optionally a service principal | none, or `tenant_id`, `client_id`, `client_secret`, `subscription_id` |
 
@@ -140,7 +142,7 @@ The config is created with `0600` on macOS/Linux and a user-only ACL (`icacls`) 
 * **Read-only by default.** Each integration has `allow_writes = false`; write tools are refused until you enable it.
 * **Confirmation.** Every state-changing tool call prompts you on the terminal (`/dev/tty`, or the console on Windows). `--yes` skips it; with no terminal available and no `--yes`, writes are declined.
 * **Dry-run.** `--dry-run` never executes writes; it reports what would happen.
-* **Scope.** Bitbucket workspaces/projects, Jira projects, Confluence spaces and Slack channels are limited to the config allow-lists, enforced in code (not just in the prompt).
+* **Scope.** Bitbucket workspaces/projects, Jira projects, Confluence spaces, Slack channels and JFrog repositories are limited to the config allow-lists, enforced in code (not just in the prompt).
 * **AWS/Azure.** No shell is used. Only `describe/list/get`-style commands run unconfirmed; unknown operations count as writes. Commands that return secrets (secret values, decrypt, access tokens, account keys, `az rest`, ...), `--endpoint-url`, `--profile`, `file://`/`@file`/URL arguments are blocked. This is a best-effort filter: still give the identity least privilege.
 * **Secrets.** Never printed, logged or sent to Claude. All output, errors and audit entries are masked (known values plus common token shapes). Note: the Azure CLI only accepts a service principal secret as a command-line argument; sagent runs it in an isolated profile (`~/.sagent/azure`) and only when a login is needed. With the default `~/.azure` login no secret passes through sagent at all.
 * **Audit log.** `~/.sagent/logs/audit-YYYY-MM-DD.jsonl` records commands and every tool call (status: ok, dry_run, declined, executed_confirmed, ...), redacted.
@@ -175,6 +177,9 @@ Selection: `run` and `chat` score every skill in `skills/` and `~/.sagent/skills
    class Grafana(Integration):
        name, title, section = "grafana", "Grafana", "grafana"
        config_help = "[grafana]: base_url, token"
+       # shown by `sagent doctor` when not configured
+       setup_keys = {"base_url": "https://REPLACE_ME.grafana.net", "token": "REPLACE_ME"}
+       setup_steps = ("Create a service account token in Grafana.",)
 
        def configured(self): return bool(self.conf.get("token"))
        def tools(self):
@@ -207,7 +212,7 @@ sagent/skills.py        skill discovery and selection
 sagent/redact.py        secret masking
 sagent/audit.py         audit log
 sagent/doctor.py        `sagent doctor`
-sagent/integrations/    bitbucket, jira, confluence, slack, aws, azure
+sagent/integrations/    bitbucket, jira, confluence, slack, jfrog, aws, azure
 ```
 
 ## Troubleshooting

@@ -96,6 +96,11 @@ class Bitbucket(Integration):
         "[bitbucket]: email + api_token (or username + app_password, or access_token) "
         "and allowed_workspaces"
     )
+    setup_keys = {"email": "you@example.com", "api_token": "REPLACE_ME", "allowed_workspaces": ["my-workspace"]}
+    setup_steps = (
+        "Create an API token: https://id.atlassian.com/manage-profile/security/api-tokens",
+        "Or use username + app_password, or access_token, instead of email + api_token.",
+    )
 
     def __init__(self, cfg):
         super().__init__(cfg)

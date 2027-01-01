@@ -86,6 +86,11 @@ class GitHub(Integration):
     title = "GitHub"
     section = "github"
     config_help = "[github]: pat (personal access token) and optional allowed_repos/allowed_orgs"
+    setup_keys = {"pat": "REPLACE_ME"}
+    setup_steps = (
+        "Create a personal access token (scopes: repo, read:org): https://github.com/settings/tokens",
+        'Also set allowed_repos = ["owner/repo"] or allowed_orgs = ["myorg"]; one of them is needed to read repos.',
+    )
 
     def __init__(self, cfg):
         super().__init__(cfg)
